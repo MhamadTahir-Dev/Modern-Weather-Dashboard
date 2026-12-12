@@ -1,0 +1,1057 @@
+/* ---------- 1. COLORS (change the look here) ---------- */
+:root {
+  --page: #2a2a2c; /* charcoal page background */
+  --panel: #0d0d10; /* big dashboard container */
+  --card: #17171b; /* small cards */
+  --card-hover: #1e1e24;
+  --text: #ffffff;
+  --muted: #8a8a92;
+  --blue: #bddcf1; /* light blue highlight */
+  --blue-text: #0d0d10;
+  --bar: #9ccaec;
+  --bar-track: #26262c;
+  --line: #34343a;
+
+  /* Sizes that change between screen sizes (see section 9).
+     Desktop values are the original design. */
+  --page-pad: 30px; /* space around the dashboard */
+  --dash-pad: 38px; /* space inside the dashboard */
+  --dash-radius: 48px;
+  --dash-max: 1360px;
+  --layout-gap: 38px;
+  --right-col: 330px; /* width of the right column */
+  --ctl: 52px; /* header buttons + search height */
+  --theme-w: 52px; /* sun / moon button width */
+  --avatar: 54px;
+  --map-h: 400px;
+  --map-h-wide: 620px;
+  --map-inset: 22px; /* map buttons distance from the edge */
+  --map-btn: 40px;
+}
+body.light {
+  --page: #dfe3e8;
+  --panel: #f6f7f9;
+  --card: #ffffff;
+  --card-hover: #eef1f5;
+  --text: #14141a;
+  --muted: #6d7280;
+  --bar-track: #e3e7ee;
+  --line: #d3d8e0;
+}
+
+/* ---------- 2. BASICS ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  /* page padding also respects phone notches / rounded corners */
+  padding: max(var(--page-pad), env(safe-area-inset-top))
+    max(var(--page-pad), env(safe-area-inset-right))
+    max(var(--page-pad), env(safe-area-inset-bottom))
+    max(var(--page-pad), env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip; /* safety net: the page never scrolls sideways */
+  transition: background 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font-family: inherit;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+  background: none;
+  touch-action: manipulation; /* no double-tap zoom delay */
+}
+h2 {
+  font-size: 20px;
+  font-weight: 500;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.dashboard {
+  position: relative;
+  max-width: var(--dash-max);
+  margin: 0 auto;
+  background: var(--panel);
+  border-radius: var(--dash-radius);
+  padding: var(--dash-pad);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  transition: background 0.3s;
+}
+
+/* ---------- 3. HEADER ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+.header > * {
+  flex-shrink: 0; /* buttons never get squashed */
+}
+.icon-btn {
+  width: var(--ctl);
+  height: var(--ctl);
+  border-radius: 50%;
+  background: var(--card);
+  font-size: 18px;
+  position: relative;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.icon-btn:hover {
+  background: var(--card-hover);
+  transform: scale(1.07);
+}
+.dot {
+  position: absolute;
+  top: calc(var(--ctl) * 0.25);
+  right: calc(var(--ctl) * 0.27);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff4a4a;
+}
+.dot.hidden {
+  display: none;
+}
+.header .location {
+  font-size: 19px;
+  margin-left: 20px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: clamp(160px, 28%, 360px);
+  /* long city names are shortened with "..." instead of pushing the header */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search {
+  flex: 1 1 0;
+  min-width: 120px;
+  max-width: 520px;
+  margin: 0 auto;
+  height: var(--ctl);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px;
+  border-radius: 30px;
+  background: var(--card);
+}
+.search:focus-within {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16px stops iPhones zooming in when typing */
+}
+.search input::placeholder {
+  color: var(--muted);
+}
+.unit-btn {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--card);
+  font-weight: 500;
+  transition: background 0.2s;
+}
+.unit-btn:hover {
+  background: var(--card-hover);
+}
+.theme-toggle {
+  display: flex;
+  background: var(--card);
+  border-radius: 30px;
+  padding: 4px;
+}
+.theme-toggle button {
+  width: var(--theme-w);
+  height: 44px;
+  border-radius: 24px;
+  font-size: 20px;
+  transition: background 0.25s;
+}
+.theme-toggle button.active {
+  background: var(--blue);
+  color: var(--blue-text);
+}
+.avatar {
+  width: var(--avatar);
+  height: var(--avatar);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font:
+    700 20px 'Space Grotesk',
+    sans-serif;
+  color: #3b2a16;
+  background: radial-gradient(circle at 30% 30%, #ffd9a0, #e2a85a);
+}
+
+/* ---------- 4. LAYOUT ---------- */
+.layout {
+  display: grid;
+  /* minmax(0, ...) lets the columns shrink; plain 1fr would not */
+  grid-template-columns: minmax(0, 1fr) var(--right-col);
+  gap: var(--layout-gap);
+}
+.left,
+.right {
+  min-width: 0;
+}
+.left {
+  /* lets the forecast cards adapt to the space they really have (section 5) */
+  container: left / inline-size;
+}
+.row-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Tabs */
+.range-tabs {
+  display: flex;
+  gap: 26px;
+}
+.range-tabs button {
+  font-size: 25px;
+  font-weight: 500;
+  min-height: 44px;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.range-tabs button.active,
+.range-tabs button:hover {
+  color: var(--text);
+}
+.pill-tabs {
+  display: flex;
+  background: var(--card);
+  border-radius: 30px;
+  padding: 4px;
+}
+.pill-tabs button {
+  padding: 10px 26px;
+  border-radius: 24px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--muted);
+  transition: all 0.25s;
+}
+.pill-tabs button.active {
+  background: var(--blue);
+  color: var(--blue-text);
+}
+
+/* ---------- 5. FORECAST CARDS ---------- */
+.cards {
+  display: flex;
+  gap: 16px;
+  margin: 28px 0 40px;
+}
+.card {
+  flex: 1;
+  min-width: 0;
+  min-height: 240px; /* grows if the content needs more room, never clips */
+  border-radius: 34px;
+  background: var(--card);
+  padding: 22px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition:
+    transform 0.25s,
+    background 0.25s;
+  animation: pop 0.5s ease both;
+}
+.card:hover {
+  transform: translateY(-5px);
+  background: var(--card-hover);
+}
+.card .day {
+  font-size: 19px;
+  font-weight: 500;
+  padding-bottom: 12px;
+  width: 70%;
+  border-bottom: 1px solid var(--line);
+}
+.card .icon {
+  font-size: 50px;
+  margin: 22px 0 12px;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.35));
+}
+.card .temp {
+  font:
+    700 34px 'Space Grotesk',
+    sans-serif;
+}
+
+/* The selected (big, light blue) card */
+.card.selected {
+  flex: 2.9;
+  background: var(--blue);
+  color: var(--blue-text);
+  padding: 0;
+  align-items: stretch;
+  text-align: left;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(130, 190, 235, 0.22);
+}
+.card.selected:hover {
+  transform: none;
+}
+.card.selected .top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 19px;
+  font-weight: 500;
+}
+.card.selected .main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 22px 0;
+}
+.card.selected .temp {
+  font-size: 62px;
+}
+.card.selected .icon {
+  font-size: 66px;
+  margin: 0;
+}
+.card.selected .details {
+  padding: 6px 22px 20px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  columns: 2;
+}
+.card.selected .details b {
+  white-space: nowrap; /* keeps "6:41 AM" and "1012 hPa" in one piece */
+}
+
+/* ---------- 6. MAP ---------- */
+.map-title {
+  margin-bottom: 18px;
+}
+.pill-btn,
+.link-btn {
+  color: var(--muted);
+}
+.pill-btn {
+  background: var(--card);
+  padding: 11px 22px;
+  min-height: 44px;
+  border-radius: 24px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.pill-btn:hover {
+  background: var(--card-hover);
+}
+.map-box {
+  position: relative;
+  height: var(--map-h);
+  border-radius: 30px;
+  overflow: hidden;
+  background: var(--card);
+  transition: height 0.4s;
+}
+.map-box.wide {
+  height: var(--map-h-wide);
+}
+#map {
+  position: absolute;
+  inset: 0;
+  background: var(--card);
+}
+.map-btn {
+  position: absolute;
+  z-index: 500;
+  width: var(--map-btn);
+  height: var(--map-btn);
+  border-radius: 50%;
+  background: rgba(40, 40, 46, 0.92);
+  color: #fff;
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+.map-btn:hover {
+  transform: scale(1.1);
+}
+.map-btn.back {
+  top: var(--map-inset);
+  left: var(--map-inset);
+}
+.map-btn.layers {
+  top: var(--map-inset);
+  right: var(--map-inset);
+}
+.map-btn.locate {
+  bottom: var(--map-inset);
+  right: var(--map-inset);
+}
+.zoom {
+  position: absolute;
+  z-index: 500;
+  right: var(--map-inset);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.zoom .map-btn {
+  position: static;
+}
+.marker {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #0d0d10;
+  border: 2px solid #26262c;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.marker.current {
+  border-color: var(--blue);
+}
+.intro {
+  position: absolute;
+  z-index: 600;
+  left: var(--map-inset);
+  bottom: var(--map-inset);
+  width: 226px;
+  max-width: calc(100% - var(--map-inset) * 2);
+  background: #fff;
+  color: #14141a;
+  border-radius: 28px;
+  padding: 22px 18px;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 500;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.intro.hide {
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+}
+.storm {
+  height: 72px;
+  margin: 14px 0;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 50%, #f2f4f7 0 8%, #8fa1b3 20%, #1f2d3d 60%),
+    #1f2d3d;
+}
+.intro button {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border-radius: 22px;
+  background: #c6b4f0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ---------- 7. RIGHT COLUMN ---------- */
+.right h2 {
+  margin-bottom: 4px;
+}
+.chart {
+  position: relative;
+  height: 210px;
+  margin: 56px 0 34px 46px;
+}
+.grid-line {
+  position: absolute;
+  left: -46px;
+  right: 0;
+  border-top: 1px dashed var(--line);
+}
+.grid-line span {
+  position: absolute;
+  top: -9px;
+  left: 0;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--panel);
+  padding-right: 6px;
+}
+.bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 6px;
+}
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  width: 14%;
+}
+.bar-track {
+  flex: 1;
+  width: 8px;
+  background: var(--bar-track);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-end;
+}
+.bar-fill {
+  width: 100%;
+  background: var(--bar);
+  border-radius: 6px;
+  transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  height: 0;
+}
+.bar-col small {
+  margin-top: 24px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cities-title {
+  margin-top: 62px;
+  margin-bottom: 14px;
+}
+.cities-title h2 {
+  font-size: 18px;
+}
+.link-btn {
+  /* bigger tap area without changing the layout */
+  padding: 14px 8px;
+  margin: -14px -8px;
+  white-space: nowrap;
+}
+.cities {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 410px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.cities::-webkit-scrollbar {
+  display: none;
+}
+.cities.collapsed {
+  max-height: 420px;
+}
+.city {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 22px;
+  border-radius: 28px;
+  background: var(--card);
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.city > div:first-child {
+  min-width: 0; /* lets long names shorten instead of overflowing */
+}
+.city:hover {
+  background: var(--card-hover);
+  transform: translateX(-4px);
+}
+.city small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.city .name {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 2px 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.city .icon {
+  font-size: 38px;
+  text-align: right;
+}
+.city .t {
+  font:
+    700 20px 'Space Grotesk',
+    sans-serif;
+  text-align: right;
+}
+
+/* ---------- 8. LOADER + TOAST ---------- */
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: inherit;
+  display: none;
+  place-items: center;
+}
+.loader.show {
+  display: grid;
+}
+.spinner {
+  width: 54px;
+  height: 54px;
+  border: 5px solid #333;
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.toast {
+  position: fixed;
+  top: max(22px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translate(-50%, calc(-100% - 60px));
+  z-index: 3000;
+  /* without this the message would be squeezed into half the screen */
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  text-align: center;
+  background: #ff5d5d;
+  color: #fff;
+  padding: 14px 26px;
+  border-radius: 26px;
+  font-weight: 500;
+  transition: transform 0.4s;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+.toast.info {
+  background: var(--blue);
+  color: var(--blue-text);
+}
+.toast.show {
+  transform: translate(-50%, 0);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =====================================================
+   9. RESPONSIVE
+   Desktop (the original design) is the default above.
+   Rules below only change what each smaller size needs.
+   ===================================================== */
+
+/* ----- 9a. Very large screens (1600px and up): a little more room ----- */
+@media (min-width: 1600px) {
+  :root {
+    --dash-max: 1480px;
+    --right-col: 350px;
+    --map-h: 440px;
+    --map-h-wide: 660px;
+  }
+}
+@media (min-width: 1900px) {
+  :root {
+    --dash-max: 1640px;
+    --right-col: 380px;
+    --map-h: 480px;
+    --map-h-wide: 700px;
+  }
+}
+
+/* ----- 9b. Forecast cards: layout depends on the space the LEFT column has.
+   Wide column  -> one row, selected card is bigger (the original look)
+   Medium       -> selected card on top (full width), 6 days in one row below
+   Narrow       -> selected card on top, 6 days in 2 rows of 3
+   ----- */
+@container left (max-width: 899px) {
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    margin: 24px 0 36px;
+  }
+  .card {
+    min-height: 216px;
+  }
+  .card.selected {
+    order: -1; /* selected day always comes first */
+    grid-column: 1 / -1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+    align-content: start;
+  }
+  .card.selected .top {
+    grid-column: 1 / -1;
+  }
+  .card.selected .main {
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 18px 26px;
+  }
+  .card.selected .details {
+    align-self: center;
+    padding: 18px 26px 18px 0;
+    font-size: 14.5px;
+  }
+}
+@container left (max-width: 619px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0 30px;
+  }
+  .card {
+    min-height: 190px;
+    padding: 18px 0;
+    border-radius: 28px;
+  }
+  .card .day {
+    font-size: 17px;
+  }
+  .card .icon {
+    font-size: 42px;
+    margin: 16px 0 8px;
+  }
+  .card .temp {
+    font-size: 28px;
+  }
+  .card.selected {
+    display: flex; /* top / main / details stacked */
+    border-radius: 30px;
+  }
+  .card.selected .top {
+    font-size: 17px;
+    padding: 14px 20px;
+  }
+  .card.selected .main {
+    justify-content: space-between;
+    padding: 14px 20px 4px;
+  }
+  .card.selected .temp {
+    font-size: 54px;
+  }
+  .card.selected .icon {
+    font-size: 58px;
+  }
+  .card.selected .details {
+    align-self: stretch;
+    padding: 8px 20px 18px;
+    font-size: 12.5px;
+  }
+}
+
+/* ----- 9c. Laptop / tablet landscape (up to 1100px): one column ----- */
+@media (max-width: 1100px) {
+  :root {
+    --page-pad: 20px;
+    --dash-pad: 28px;
+    --dash-radius: 40px;
+    --layout-gap: 32px;
+    --map-h: 400px;
+    --map-h-wide: 560px;
+    --map-btn: 44px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .header {
+    margin-bottom: 28px;
+  }
+  /* loader spinner follows the screen instead of the middle of a very tall page */
+  .loader {
+    place-items: start center;
+  }
+  .spinner {
+    position: sticky;
+    top: calc(50vh - 27px);
+    margin-top: 40vh;
+  }
+}
+
+/* ----- 9d. Tablet (761px - 1100px): chart + cities sit side by side ----- */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .right {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    align-items: start;
+  }
+  .right #chartTitle {
+    grid-area: 1 / 1;
+  }
+  .right .chart {
+    grid-area: 2 / 1;
+    height: 250px;
+    margin-top: 40px;
+  }
+  .right .cities-title {
+    grid-area: 1 / 2;
+    margin: 0 0 14px;
+    align-self: center;
+  }
+  .right .cities {
+    grid-area: 2 / 2;
+  }
+  .right .cities.collapsed {
+    max-height: 380px;
+  }
+  /* "Show All" opens the full list under the chart, in 2 columns */
+  .right:has(.cities:not(.collapsed)) .chart {
+    grid-column: 1 / -1;
+    height: 210px;
+  }
+  .right:has(.cities:not(.collapsed)) .cities-title {
+    grid-area: 3 / 1 / 4 / 3;
+    margin-top: 16px;
+  }
+  .right:has(.cities:not(.collapsed)) .cities {
+    grid-area: 4 / 1 / 5 / 3;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ----- 9e. Small tablet and below (up to 900px): header on two rows ----- */
+@media (max-width: 900px) {
+  :root {
+    --ctl: 48px;
+    --theme-w: 46px;
+    --avatar: 48px;
+  }
+  .header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header .location {
+    flex: 1 1 0;
+    max-width: none;
+    margin-left: 8px;
+  }
+  .header .search {
+    order: 10;
+    flex: 1 1 100%;
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* ----- 9f. Phones (up to 760px) ----- */
+@media (max-width: 760px) {
+  :root {
+    --page-pad: 10px;
+    --dash-pad: 18px;
+    --dash-radius: 30px;
+    --layout-gap: 28px;
+    --ctl: 44px;
+    --theme-w: 44px;
+    --avatar: 44px;
+    --map-h: clamp(320px, 56svh, 400px);
+    --map-h-wide: clamp(440px, 78svh, 620px);
+    --map-inset: 12px;
+  }
+  .header {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  /* row 1: menu, bell ... units, theme, avatar | row 2: place | row 3: search */
+  .header .unit-btn {
+    margin-left: auto;
+  }
+  .header .location {
+    order: 8;
+    flex: 1 1 100%;
+    margin: 4px 0 0;
+    font-size: 18px;
+  }
+  .row-between:first-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .range-tabs {
+    gap: clamp(14px, 4vw, 26px);
+  }
+  .range-tabs button {
+    font-size: clamp(16px, 5.2vw, 22px);
+  }
+  .pill-tabs button {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .map-title {
+    margin-bottom: 14px;
+  }
+  .map-box {
+    border-radius: 24px;
+  }
+  .zoom {
+    gap: 10px;
+  }
+  .intro {
+    width: 190px;
+    padding: 14px;
+    border-radius: 24px;
+    font-size: 13.5px;
+  }
+  .storm {
+    display: none;
+  }
+  .intro button {
+    margin-top: 12px;
+  }
+
+  /* right column */
+  .chart {
+    height: 190px;
+    margin: 44px 0 30px 46px;
+  }
+  .cities-title {
+    margin-top: 40px;
+  }
+  .city .name {
+    font-size: 20px;
+  }
+  .city {
+    padding: 18px 20px;
+  }
+  /* cities: swipeable row; "Show All" turns it into a normal list */
+  .cities.collapsed {
+    flex-direction: row;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    margin-right: calc(var(--dash-pad) * -1); /* swipe row reaches the edge */
+    padding-right: var(--dash-pad);
+  }
+  .cities.collapsed .city {
+    flex: 0 0 min(260px, 82%);
+    scroll-snap-align: start;
+  }
+  .cities:not(.collapsed) {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* ----- 9g. Narrow phones (up to 380px, e.g. iPhone SE, Galaxy S) ----- */
+@media (max-width: 380px) {
+  :root {
+    --page-pad: 6px;
+    --dash-pad: 14px;
+    --dash-radius: 26px;
+    --ctl: 40px;
+    --theme-w: 38px;
+    --avatar: 36px;
+  }
+  .header {
+    gap: 6px;
+  }
+  .avatar {
+    font-size: 16px;
+  }
+  .unit-btn {
+    padding: 0 10px;
+  }
+  .chart {
+    margin-left: 42px;
+  }
+  .grid-line {
+    left: -42px;
+  }
+  .bar-col small {
+    font-size: 10.5px;
+  }
+  .intro {
+    width: 176px;
+  }
+  .city .icon {
+    font-size: 34px;
+  }
+}
+
+/* ----- 9h. Touch screens and accessibility ----- */
+@media (pointer: coarse) {
+  :root {
+    --map-btn: 44px;
+  }
+}
+@media (hover: none) {
+  /* no "stuck" hover effects after tapping */
+  .card:hover {
+    transform: none;
+    background: var(--card);
+  }
+  .card.selected:hover {
+    background: var(--blue);
+  }
+  .city:hover {
+    transform: none;
+  }
+  .icon-btn:hover,
+  .map-btn:hover {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
